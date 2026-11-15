@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Árbol de Navidad Infinix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#0a1022;--ink:#f3f7ff;--neon:#b6ff3c;--gold:#ffd36b;--glass:rgba(14,22,46,.84)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Fredoka,system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;z-index:2}
+h1{margin:0;font-size:clamp(17px,4.4vw,26px);font-weight:600}
+.pill{background:var(--glass);border:1px solid #fff2;border-radius:99px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.panel{position:fixed;background:var(--glass);border:1px solid #fff2;border-radius:20px;padding:18px;backdrop-filter:blur(10px);z-index:5}
+.panel h2{margin:0 0 6px;font-size:22px;font-weight:600;line-height:1.2}.panel p{margin:0 0 12px;font-size:15px;line-height:1.45;opacity:.9}
+#gate{left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,400px)}
+input[type=text],input[type=email]{width:100%;margin-bottom:10px;padding:13px 14px;border-radius:12px;border:1px solid #fff3;background:#0006;color:var(--ink);font:inherit;font-size:16px}
+.chk{display:flex;gap:8px;font-size:13px;line-height:1.35;margin-bottom:10px;opacity:.85}
+.btn{width:100%;border:0;border-radius:14px;padding:13px 16px;background:var(--neon);color:#10200a;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.ghost{background:#fff1;color:var(--ink)}
+#err{color:#ff8d98;min-height:1.2em;margin:0 0 8px;font-size:14px}
+.soc{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:14px}.soc a{color:var(--gold)}
+#tray{position:fixed;top:56px;left:10px;right:10px;display:flex;gap:8px;overflow-x:auto;padding:4px;z-index:4;scrollbar-width:none}
+#tray button{flex:0 0 auto;min-width:64px;background:var(--glass);border:2px solid #fff2;border-radius:16px;color:var(--ink);padding:6px 8px;font:inherit;font-size:11px;cursor:pointer}
+#tray button span{display:block;font-size:26px;line-height:1.2}#tray button.on{border-color:var(--neon)}
+#act,#bar{left:10px;right:10px;bottom:calc(clamp(90px,22vw,150px) + 10px);max-width:440px;margin:auto;text-align:center;padding:12px}
+#act p{margin:0 0 8px;font-size:14px}#bar{display:flex;gap:8px}#bar .btn{font-size:15px;padding:11px 8px}
+#xboy{position:fixed;left:3vw;bottom:0;width:clamp(90px,22vw,150px);z-index:3;pointer-events:none;transition:transform 1.6s cubic-bezier(.4,0,.6,1);animation:in 2.4s ease-out}
+#xboy img,#xboy .ph{width:100%;display:block;transform-origin:50% 100%;animation:wave 1s ease-in-out infinite alternate}
+#xboy .ph{aspect-ratio:1;border-radius:50%;background:#15161b;border:3px solid var(--neon);display:grid;place-items:center;color:var(--neon);font-weight:600}
+#xboy.run img,#xboy.run .ph{animation:bob .28s ease-in-out infinite alternate}
+@keyframes in{from{transform:translateX(-60vw)}}@keyframes wave{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-4px)}}@keyframes bob{to{transform:translateY(-14px)}}
+#box{position:fixed;right:3vw;bottom:6px;width:clamp(90px,22vw,150px);z-index:3;pointer-events:none}
+#box .lid{transition:transform .5s;transform-origin:20px 40px}#box.open .lid{transform:translate(-8px,-20px) rotate(-16deg)}
+#flyc{position:fixed;right:calc(3vw + 36px);bottom:70px;width:50px;height:34px;background:#fff8e8;border-radius:4px;z-index:6;opacity:0}
+#flyc.fly{animation:fly 1.3s ease-in forwards}
+@keyframes fly{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:translate(-30vw,-38vh) scale(4) rotate(-8deg)}}
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:#050814a8;z-index:9;padding:16px}
+.paper{background:#fff8e8;color:#1b2340;border-radius:20px;padding:26px 24px 20px;max-width:420px;width:100%;box-shadow:0 20px 60px #000a;animation:pop .6s cubic-bezier(.2,1.4,.4,1);text-align:center}
+@keyframes pop{from{transform:scale(.3) rotateX(70deg);opacity:0}}
+.paper small{font-size:15px;opacity:.7}.paper q{display:block;font-size:21px;line-height:1.4;margin:10px 0 14px;quotes:none;font-weight:500}
+#cg{background:var(--neon);border-radius:12px;padding:10px;font-weight:600;margin-bottom:14px}.paper .btn{margin-top:8px}.paper .ghost{background:#1b234014;color:#1b2340}.paper .soc a{color:#1b2340}
+#prev img{max-width:min(86vw,360px);max-height:68vh;border-radius:12px;display:block;margin:0 auto 12px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><h1>Árbol de Navidad Infinix</h1><div class="pill" id="count">Cargando…</div></header>
+
+<form id="gate" class="panel">
+  <h2>Enciende una luz en el árbol de todos</h2>
+  <p>250 personas, 250 luces. Regístrate, cuelga una decoración y XBOY te entrega una carta de esperanza.</p>
+  <p id="closed" hidden style="color:var(--gold)">Los lugares ya se completaron. Si participaste, entra con tu correo para ver tu carta.</p>
+  <input id="name" type="text" required minlength="2" maxlength="60" placeholder="Tu nombre" autocomplete="name">
+  <input id="email" type="email" required maxlength="120" placeholder="Tu correo" autocomplete="email">
+  <label class="chk"><input type="checkbox" required> Acepto que Infinix use mi nombre y correo para esta dinámica y me escriba si gano un regalo.</label>
+  <p id="err" role="alert"></p>
+  <button class="btn">Entrar al árbol</button><div class="soc"></div>
+</form>
+
+<div id="tray" hidden></div>
+<div id="act" class="panel" hidden><p id="hint">Elige una decoración y toca el árbol donde quieras colgarla.</p><button id="hang" class="btn" disabled>Colgar aquí</button></div>
+<div id="bar" class="panel" hidden><button id="again" class="btn ghost">Ver mi carta</button><button id="dl" class="btn">Descargar imagen</button></div>
+
+<div id="xboy"><img src="assets/xboy.png" alt="XBOY" onerror="this.outerHTML='<div class=ph>XBOY</div>'"></div>
+<svg id="box" viewBox="0 0 120 110" aria-hidden="true">
+  <rect x="34" y="20" width="34" height="26" rx="3" fill="#fff8e8" transform="rotate(-8 50 40)"/><rect x="56" y="14" width="34" height="26" rx="3" fill="#ffe9b0" transform="rotate(10 70 40)"/>
+  <rect x="10" y="48" width="100" height="58" rx="8" fill="#c8202f"/><rect x="54" y="48" width="12" height="58" fill="#b6ff3c"/>
+  <g class="lid"><rect x="6" y="36" width="108" height="18" rx="6" fill="#e0303f"/><rect x="54" y="36" width="12" height="18" fill="#b6ff3c"/></g>
+</svg>
+<div id="flyc"></div>
+
+<div id="card" class="modal" hidden><div class="paper">
+  <small id="cn"></small><q id="ct"></q><div id="cg" hidden></div>
+  <button id="cdl" class="btn">Descargar imagen</button><button id="cx" class="btn ghost">Seguir viendo el árbol</button><div class="soc"></div>
+</div></div>
+<div id="prev" class="modal" hidden><div class="paper"><img id="pimg" alt="Tu árbol"><a id="plink" class="btn" download="arbol-infinix.png" style="display:block;text-decoration:none">Guardar imagen</a><button id="px" class="btn ghost">Cerrar</button></div></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
