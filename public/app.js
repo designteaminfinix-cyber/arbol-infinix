@@ -3,8 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ===== EDITA AQUÍ ===== */
-const SOCIAL = { Instagram: '#', TikTok: '#', Facebook: '#' }; // enlaces de Infinix
-const HASHTAGS = '#Infinix #NavidadInfinix';
+const SOCIAL = { Instagram: 'https://www.instagram.com/infinixven/?hl=es', TikTok: 'https://www.tiktok.com/@infinix.venezuela?_r=1', Whatsapp: 'https://chat.whatsapp.com/JcPwWm8GxXRB3gDJpzXGUe?s=cl&p=a&mlu=4&ilr=4&iam=2' }; // enlaces de Infinix
+const HASHTAGS = '#Infinix #EnciendelaEsperanza';
 const N = 250; // debe coincidir con config.total en Supabase
 const DS = 0.62; // tamaño de las decoraciones (más chico = caben más)
 /* ======================= */
