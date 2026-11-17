@@ -1,1 +1,3 @@
-Guarda aquí el PNG de XBOY como xboy.png (fondo transparente).
+Sube aquí tus archivos con estos nombres exactos:
+- xboy.png  (PNG de XBOY con fondo transparente)
+- gaita.mp3  (la música; ya incluida, ideal menos de 3 MB)
