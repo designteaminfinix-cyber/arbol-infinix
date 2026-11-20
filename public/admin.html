@@ -48,7 +48,8 @@ td a{color:var(--gold)}.yes{color:var(--ok);font-weight:700}.tag{background:#ffd
       <h2>Control de la dinámica</h2>
       <button id="pause"></button>
       <label>Mensaje para los participantes (aparece después del texto de la carta y en la imagen para compartir, encima de «Infinix Venezuela»)</label><textarea id="c_message" maxlength="600"></textarea>
-      <label>Premios grandes: compras desde el día</label><input id="c_prize" type="date">
+      <div class="two"><div><label>Premios grandes: compras desde el día</label><input id="c_prize" type="date"></div><div><label>…hasta el día (inclusive)</label><input id="c_prize_to" type="date"></div></div>
+      <p id="prize_to_note" style="color:var(--mut);font-size:12.5px;margin:4px 0 0" hidden>Para poder cambiar la fecha final, ejecuta una vez en Supabase el archivo supabase-agregar-fecha-fin.sql. Mientras tanto vale el 23 de diciembre de 2026.</p>
       <div class="two"><div><label>Abrir registros (opcional)</label><input id="c_start" type="datetime-local"></div><div><label>Cerrar registros (opcional)</label><input id="c_end" type="datetime-local"></div></div>
     </div>
     <div class="card">
@@ -62,7 +63,7 @@ td a{color:var(--gold)}.yes{color:var(--ok);font-weight:700}.tag{background:#ffd
     </div>
     <div class="card">
       <h2>Sorteo de premios grandes</h2>
-      <p style="color:var(--mut);margin:0 0 8px;font-size:13px">Sortea entre quienes llenaron modelo, IMEI y fecha de compra (desde la fecha de arriba) y aún no han ganado.</p>
+      <p style="color:var(--mut);margin:0 0 8px;font-size:13px">Sortea entre quienes llenaron modelo, IMEI y fecha de compra (compradas entre las fechas de arriba) y aún no han ganado.</p>
       <label>Cantidad de ganadores</label><input id="d_n" type="number" min="1" max="50" value="1">
       <p style="margin:12px 0 0"><button id="draw">Sortear</button></p>
       <div id="winners" style="margin-top:10px;font-size:13.5px"></div>
@@ -89,14 +90,15 @@ async function call(p, body = {}) {
   const r = await fetch('/api/admin/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': KEY }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw j; return j;
 }
-const elig = (r) => !!r.model && !!r.imei && !!r.purchase_date && r.purchase_date >= CFG.prize_from;
+const PRIZE_TO = (c) => c.prize_to || '2026-12-23';
+const elig = (r) => !!r.model && !!r.imei && !!r.purchase_date && r.purchase_date >= CFG.prize_from && r.purchase_date <= PRIZE_TO(CFG);
 const loc = (iso) => { if (!iso) return ''; const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
 
 async function load() {
   const j = await call('list'); ROWS = j.rows; CFG = j.cfg; fill(); render();
 }
 function fill() {
-  $('#c_message').value = CFG.message; $('#c_prize').value = CFG.prize_from; $('#c_start').value = loc(CFG.starts_at); $('#c_end').value = loc(CFG.ends_at);
+  $('#c_message').value = CFG.message; $('#c_prize').value = CFG.prize_from; $('#c_prize_to').value = PRIZE_TO(CFG); $('#c_prize_to').disabled = !('prize_to' in CFG); $('#prize_to_note').hidden = 'prize_to' in CFG; $('#c_start').value = loc(CFG.starts_at); $('#c_end').value = loc(CFG.ends_at);
   $('#c_ig').value = CFG.ig; $('#c_tiktok').value = CFG.tiktok; $('#c_wa').value = CFG.wa; $('#c_tags').value = CFG.hashtags; $('#c_dist').value = CFG.min_dist;
   $('#pause').textContent = CFG.paused ? '▶ Reanudar registros (hoy están PAUSADOS)' : '⏸ Pausar registros (hoy están abiertos)'; $('#pause').className = CFG.paused ? '' : 'r';
 }
@@ -137,7 +139,7 @@ $('#csv').onclick = () => {
 $('#save').onclick = async () => {
   const iso = (v) => (v ? new Date(v).toISOString() : null);
   try {
-    await call('config', { message: $('#c_message').value, prize_from: $('#c_prize').value, starts_at: iso($('#c_start').value), ends_at: iso($('#c_end').value),
+    await call('config', { message: $('#c_message').value, prize_from: $('#c_prize').value, ...('prize_to' in CFG ? { prize_to: $('#c_prize_to').value } : {}), starts_at: iso($('#c_start').value), ends_at: iso($('#c_end').value),
       ig: $('#c_ig').value, tiktok: $('#c_tiktok').value, wa: $('#c_wa').value, hashtags: $('#c_tags').value, min_dist: +$('#c_dist').value });
     $('#msg').textContent = '✓ Guardado (en la página se ve en unos segundos)'; await load();
   } catch { $('#msg').style.color = 'var(--bad)'; $('#msg').textContent = 'No se pudo guardar'; }

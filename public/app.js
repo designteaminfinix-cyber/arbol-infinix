@@ -186,15 +186,15 @@ function showMarker(d) { marker.position.set(d.x, d.y, d.z); marker.rotation.y =
 
 /* ---------- Estado y flujo ---------- */
 let state = { count: 0, open: true }, seen = 0, me = null, email = '', mode = 'gate', type = null, ghost = null, ghostPos = null;
-const fmtDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtDay = (s) => new Date(s + 'T12:00:00').toLocaleDateString('es-VE', { day: 'numeric', month: 'long' });
 async function loadState() {
   try {
     const s = await api('state?since=' + seen);
     s.d.forEach(([turn, t, x, y, z, ry]) => { decos.set(turn, { turn, type: TYPES[t], x, y, z, ry }); seen = Math.max(seen, turn); });
-    state = s; cfg = { ...cfg, total: s.total, minDist: s.minDist, msg: s.msg, prizeFrom: s.prizeFrom, ig: s.ig, tiktok: s.tiktok, wa: s.wa, tags: s.tags };
+    state = s; cfg = { ...cfg, total: s.total, minDist: s.minDist, msg: s.msg, prizeFrom: s.prizeFrom, prizeTo: s.prizeTo, ig: s.ig, tiktok: s.tiktok, wa: s.wa, tags: s.tags };
     view(me?.turn ? Math.max(s.count, me.turn) : s.count);
     $('#count').textContent = `${s.count} / ${s.total} luces`; $('#closed').hidden = s.open;
-    paintMsg(); $('#pdate').textContent = fmtDate(cfg.prizeFrom); renderSocial();
+    paintMsg(); $('#pfrom').textContent = fmtDay(cfg.prizeFrom); $('#pto').textContent = fmtDay(cfg.prizeTo); renderSocial();
   } catch { $('#count').textContent = 'Sin conexión'; }
 }
 loadState(); setInterval(() => !document.hidden && loadState(), 20000);
@@ -286,8 +286,22 @@ function lines(g, t, w, max = 6) {
   if (out.length > max) { const k = out.slice(0, max); k[max - 1] = k[max - 1].replace(/[\s,.;:]+$/, '') + '…'; return k; }
   return out;
 }
+const FONT = '"Aktiv Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif';
+const NEON = '#64ff00', LUZ = [NEON, '#ffffff', '#ff3b4a', '#ffd36b'];
+function star4(g, x, y, r, fill) { g.fillStyle = fill; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill(); }
+function garland(g, x0, x1, y, sag, n) { // guirnalda de luces: arcos colgantes con focos de colores
+  const seg = 4, w = (x1 - x0) / seg; g.strokeStyle = '#3a3a3a'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y);
+  for (let k = 0; k < seg; k++) g.quadraticCurveTo(x0 + w * (k + 0.5), y + sag * 2, x0 + w * (k + 1), y); g.stroke();
+  let i = 0;
+  for (let k = 0; k < seg; k++) for (let j = 1; j <= n; j++) {
+    const t = j / (n + 1), ax = x0 + w * k, bx = ax + w, cx = ax + w / 2, px = (1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, py = (1 - t) ** 2 * y + 2 * (1 - t) * t * (y + sag * 2) + t * t * y, c = LUZ[i++ % 4];
+    g.save(); g.shadowColor = c; g.shadowBlur = 16; g.fillStyle = c; g.beginPath(); g.ellipse(px, py + 12, 7, 10, 0, 0, 7); g.fill(); g.restore();
+    g.fillStyle = '#3a3a3a'; g.fillRect(px - 4, py - 1, 8, 8);
+  }
+}
 async function makeImage() {
-  await Promise.all([document.fonts.ready, document.fonts.load('500 46px Caveat'), document.fonts.load('600 40px Fredoka'), document.fonts.load('500 34px Fredoka')]);
+  // Si el archivo de la tipografía aún no está subido, la carga falla: se ignora y el canvas usa la tipografía de respaldo (la imagen igual se genera)
+  await Promise.all([document.fonts.ready.catch(() => {}), document.fonts.load(`500 40px ${FONT}`).catch(() => {})]);
   const keep = { p: cam.position.clone(), a: cam.aspect, ms: marker.scale.x, mv: marker.visible }, d = me.deco;
   snowLayers.forEach((l) => (l.pts.visible = l.k === 0)); // la imagen para compartir lleva su propio fondo
   const az = Math.atan2(d.x, d.z), ty = THREE.MathUtils.clamp(d.y, 2.2, 3.6);
@@ -295,28 +309,39 @@ async function makeImage() {
   cam.position.set(Math.sin(az) * 8, ty + 0.8, Math.cos(az) * 8); cam.lookAt(0, ty, 0);
   view(me.turn); showMarker(d); marker.scale.setScalar(2.4); R.render(S, cam);
   const out = document.createElement('canvas'); out.width = 1080; out.height = 1920; const g = out.getContext('2d');
-  const bg = g.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#0a1022'); bg.addColorStop(1, '#16264f'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
-  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + ((i * 37) % 80) / 100})`; g.fillRect((i * 733) % 1080, (i * 389) % 1500, i % 5 ? 2 : 3, i % 5 ? 2 : 3); }
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920); // fondo negro
+  for (let i = 0; i < 150; i++) { g.fillStyle = i % 9 === 0 ? 'rgba(100,255,0,.55)' : `rgba(255,255,255,${0.15 + ((i * 37) % 60) / 100})`; g.fillRect(70 + ((i * 733) % 940), 100 + ((i * 389) % 1700), i % 5 ? 2 : 4, i % 5 ? 2 : 4); }
+  [[130, 330, 14, '#ffd36b'], [955, 250, 11, '#fff'], [90, 760, 10, NEON], [985, 690, 15, '#ffd36b'], [140, 1180, 12, '#fff'], [960, 1130, 10, NEON], [100, 1500, 13, '#ffd36b'], [975, 1420, 11, '#fff']].forEach(([x, y, r, c]) => star4(g, x, y, r, c));
   // Medidas: el aviso va justo encima de "Infinix Venezuela"; si hace falta, el árbol se achica un poco para que todo quepa
-  const msgT = (cfg.msg || '').trim(); g.font = '500 34px Fredoka, sans-serif';
+  const T0 = 176, msgT = (cfg.msg || '').trim(); // T0 = donde empieza el árbol (debajo del título)
+   g.font = `500 34px ${FONT}`;
   const NL = msgT ? lines(g, msgT, 700, 3) : [], nh = NL.length * 46;
-  g.font = '500 46px Caveat, cursive'; const L = lines(g, me.card.text, 780, 6), bh = L.length * 56 + 80;
-  const noticeTop = 1745 - nh, treeH = Math.round(THREE.MathUtils.clamp(noticeTop - (nh ? 46 : 0) - 250 - bh, 760, 1080)), tb = 150 + treeH;
-  g.drawImage(cv, (1080 - treeH) / 2, 150, treeH, treeH);
+  g.font = `500 40px ${FONT}`; const L = lines(g, me.card.text, 800, 6), bh = L.length * 52 + 84;
+  const noticeTop = 1745 - nh, treeH = Math.round(THREE.MathUtils.clamp(noticeTop - (nh ? 46 : 0) - (T0 + 100) - bh, 760, 1080)), tb = T0 + treeH;
+  g.drawImage(cv, (1080 - treeH) / 2, T0, treeH, treeH);
+  const fade = g.createLinearGradient(0, tb - 130, 0, tb); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, '#000'); g.fillStyle = fade; g.fillRect(0, tb - 130, 1080, 131); // el pie del árbol se funde con el negro (sin corte seco)
   snowLayers.forEach((l) => (l.pts.visible = true));
   cam.aspect = keep.a; cam.position.copy(keep.p); marker.scale.setScalar(keep.ms); marker.visible = keep.mv; resize(); view(Math.max(state.count, me.turn));
-  g.textAlign = 'center'; g.fillStyle = '#f3f7ff'; g.font = '600 60px Fredoka, sans-serif'; g.fillText('Infinix Enciende la Esperanza', 540, 110);
-  g.font = '500 44px Fredoka, sans-serif'; g.fillStyle = '#ffd36b'; g.fillText(`${me.name} encendió la luz #${me.turn}`, 540, tb + 60);
-  const pt = tb + 100, pg = g.createLinearGradient(0, pt, 0, pt + bh); pg.addColorStop(0, '#fffaf0'); pg.addColorStop(1, '#f6e9cc'); g.fillStyle = pg; g.beginPath(); g.roundRect(80, pt, 920, bh, 28); g.fill();
-  g.strokeStyle = '#d9b25f'; g.lineWidth = 4; g.beginPath(); g.roundRect(98, pt + 18, 884, bh - 36, 18); g.stroke();
-  g.font = '500 46px Caveat, cursive'; g.fillStyle = '#1b2340'; L.forEach((t, i) => g.fillText(t, 540, pt + 85 + i * 56));
+  // Borde verde #64ff00 (con un halo suave) y filete interior
+  g.save(); g.strokeStyle = NEON; g.lineWidth = 8; g.shadowColor = NEON; g.shadowBlur = 26; g.beginPath(); g.roundRect(24, 24, 1032, 1872, 44); g.stroke(); g.restore();
+  g.strokeStyle = 'rgba(100,255,0,.4)'; g.lineWidth = 2; g.beginPath(); g.roundRect(42, 42, 996, 1836, 32); g.stroke();
+  garland(g, 90, 990, 58, 13, 4);
+  const fit = (t, px, max) => { g.font = `500 ${px}px ${FONT}`; while (g.measureText(t).width > max && px > 24) g.font = `500 ${--px}px ${FONT}`; };
+  g.textAlign = 'center'; g.fillStyle = '#fff'; fit('Infinix Enciende la Esperanza', 56, 900); g.fillText('Infinix Enciende la Esperanza', 540, 152);
+  g.fillStyle = NEON; const who = `${me.name} encendió la luz #${me.turn}`; fit(who, 44, 900); g.fillText(who, 540, tb + 60);
+  // Tarjeta de la carta: negra con borde verde
+  const pt = tb + 100; g.fillStyle = '#050505'; g.beginPath(); g.roundRect(80, pt, 920, bh, 28); g.fill();
+  g.save(); g.strokeStyle = NEON; g.lineWidth = 5; g.shadowColor = NEON; g.shadowBlur = 14; g.beginPath(); g.roundRect(80, pt, 920, bh, 28); g.stroke(); g.restore();
+  g.strokeStyle = 'rgba(100,255,0,.4)'; g.lineWidth = 2; g.beginPath(); g.roundRect(96, pt + 16, 888, bh - 32, 18); g.stroke();
+  [[104, pt + 12, 12, '#ffd36b'], [976, pt + 12, 12, '#fff'], [104, pt + bh - 12, 10, '#fff'], [976, pt + bh - 12, 12, '#ffd36b']].forEach(([x, y, r, c]) => star4(g, x, y, r, c));
+  g.font = `500 40px ${FONT}`; g.fillStyle = '#fff'; L.forEach((t, i) => g.fillText(t, 540, pt + 74 + i * 52));
   if (NL.length) { // mensaje del panel: después de la carta y encima de "Infinix Venezuela"
-    g.fillStyle = '#ffd36b'; g.fillRect(500, noticeTop - 18, 80, 3);
-    g.fillStyle = '#e6eeff'; g.font = '500 34px Fredoka, sans-serif'; NL.forEach((t, i) => g.fillText(t, 540, noticeTop + 30 + i * 46));
+    g.fillStyle = NEON; g.fillRect(500, noticeTop - 18, 80, 3);
+    g.fillStyle = '#dfe8da'; g.font = `500 34px ${FONT}`; NL.forEach((t, i) => g.fillText(t, 540, noticeTop + 30 + i * 46));
   }
-  const xi = $('#xboy img'); if (xi?.naturalWidth) { const h = Math.min(190, (150 * xi.naturalHeight) / xi.naturalWidth), w = (h * xi.naturalWidth) / xi.naturalHeight; g.drawImage(xi, 1050 - w, 1905 - h, w, h); }
-  g.fillStyle = '#fff'; g.font = '700 58px Fredoka, sans-serif'; g.fillText('Infinix Venezuela', 540, 1810);
-  g.fillStyle = '#ffd36b'; g.font = '500 36px Fredoka, sans-serif'; g.fillText(cfg.tags, 540, 1868);
+  const xi = $('#xboy img'); if (xi?.naturalWidth) { const h = Math.min(180, (150 * xi.naturalHeight) / xi.naturalWidth), w = (h * xi.naturalWidth) / xi.naturalHeight; g.drawImage(xi, 1030 - w, 1876 - h, w, h); }
+  g.fillStyle = '#fff'; g.font = `500 58px ${FONT}`; g.fillText('Infinix Venezuela', 540, 1810);
+  g.fillStyle = NEON; g.font = `500 36px ${FONT}`; g.fillText(cfg.tags, 540, 1862);
   out.toBlob((b) => { const u = URL.createObjectURL(b); $('#pimg').src = u; $('#plink').href = u; $('#prev').hidden = false; });
 }
 

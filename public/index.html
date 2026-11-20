@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Infinix Enciende la Esperanza</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
-:root{--bg:#0a1022;--ink:#f3f7ff;--neon:#ffd36b;--gold:#ffd36b;--glass:rgba(14,22,46,.86)}
+@font-face{font-family:"Aktiv Grotesk";font-style:normal;font-weight:100 900;font-display:swap;
+  src:local("Aktiv Grotesk Medium"),local("AktivGrotesk-Medium"),url(assets/aktiv-grotesk-medium.woff2) format("woff2"),url(assets/aktiv-grotesk-medium.woff) format("woff"),url(assets/aktiv-grotesk-medium.ttf) format("truetype"),url(assets/aktiv-grotesk-medium.otf) format("opentype")}
+:root{--font:"Aktiv Grotesk","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;--bg:#0a1022;--ink:#f3f7ff;--neon:#ffd36b;--gold:#ffd36b;--glass:rgba(14,22,46,.86)}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:#0a1022;color:var(--ink);font-family:Fredoka,system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a1022;color:var(--ink);font-family:var(--font);font-weight:500}
 @keyframes tw{to{opacity:.45}}
 #bg{position:fixed;inset:0;background:url(assets/fondo-horizontal.jpg) center/cover no-repeat,linear-gradient(#040816 0,#0a1840 52%,#2c4a86 100%)}
 @media (orientation:portrait){#bg{background-image:url(assets/fondo-vertical.jpg),linear-gradient(#040816 0,#0a1840 52%,#2c4a86 100%)}}
@@ -24,6 +24,7 @@ h1{margin:0;font-size:clamp(15px,4.2vw,26px);font-weight:600;line-height:1.1;max
 .panel{position:fixed;background:var(--glass);border:1px solid #fff2;border-radius:20px;padding:18px;backdrop-filter:blur(10px);z-index:5}
 .panel h2{margin:0 0 6px;font-size:21px;font-weight:600;line-height:1.2}.panel p{margin:0 0 10px;font-size:14px;line-height:1.4;opacity:.9}
 #gate{left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,410px);max-height:92vh;overflow:auto}
+button{font-family:inherit}
 input[type=text],input[type=email],input[type=tel],input[type=date],select{width:100%;margin-bottom:9px;padding:12px 13px;border-radius:12px;border:1px solid #fff3;background:#0006;color:var(--ink);font:inherit;font-size:16px}
 select option{color:#111}.fl{display:block;font-size:13px;opacity:.9}.fl i{opacity:.7}
 .note{font-size:12.5px!important;color:var(--gold);opacity:1!important;background:#ffd36b14;border-radius:10px;padding:8px 10px}
@@ -48,12 +49,18 @@ select option{color:#111}.fl{display:block;font-size:13px;opacity:.9}.fl i{opaci
 #flyc{position:fixed;right:calc(3vw + 36px);bottom:70px;width:50px;height:34px;background:#fff8e8;border-radius:4px;z-index:6;opacity:0}
 #flyc.fly{animation:fly 1.3s ease-in forwards}
 @keyframes fly{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:translate(-30vw,-38vh) scale(4) rotate(-8deg)}}
-.modal{position:fixed;inset:0;display:grid;place-items:center;background:#050814a8;z-index:9;padding:16px}
-.paper{position:relative;background:linear-gradient(#fffaf0,#f6e9cc);color:#1b2340;border-radius:20px;padding:40px 26px 22px;max-width:420px;width:100%;box-shadow:0 20px 60px #000a,inset 0 0 0 7px #f6e9cc,inset 0 0 0 9px #d9b25f;animation:pop .6s cubic-bezier(.2,1.4,.4,1);text-align:center}
-.paper::before{content:"✦";position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#c8962e);display:grid;place-items:center;color:#7a4e00;font-size:20px;box-shadow:0 4px 14px #0007}
+.modal{position:fixed;inset:0;display:grid;background:#050814a8;z-index:9;padding:16px;overflow-y:auto}.modal>*{margin:auto}
+.paper{position:relative;background:radial-gradient(130% 55% at 50% 0,#64ff0018,transparent 62%),#000;color:#fff;border:3px solid #64ff00;border-radius:24px;padding:66px 26px 22px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 0 34px #64ff0044,0 20px 60px #000c,inset 0 0 0 7px #000,inset 0 0 0 8px #64ff0059;animation:pop .6s cubic-bezier(.2,1.4,.4,1);text-align:center}
+.paper::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;background:radial-gradient(circle,#fff 0 1px,#fff0 1.7px) 12% 28%/93px 117px,radial-gradient(circle,#fff9 0 1px,#fff0 1.7px) 70% 60%/71px 89px,radial-gradient(circle,#64ff00 0 1px,#64ff0000 1.7px) 40% 80%/127px 101px}
+.paper>*{position:relative}
 @keyframes pop{from{transform:scale(.3) rotateX(70deg);opacity:0}}
-.paper small{font-size:15px;opacity:.7}.paper q{display:block;font-family:Caveat,cursive;font-size:30px;line-height:1.25;margin:10px 0 16px;quotes:none;font-weight:600}
-.paper .btn{margin-top:8px}.paper .ghost{background:#1b234014;color:#1b2340}.paper .soc a{color:#1b2340}
+.paper .lights{position:absolute;left:14px;right:14px;top:12px;width:calc(100% - 28px);height:auto;overflow:visible}
+.paper small{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#64ff00}
+.paper q{display:block;font-size:21px;line-height:1.38;margin:14px 0 16px;quotes:none;color:#fff}
+.paper #cmsg{font-size:13.5px;line-height:1.4;color:#c9d3c4;margin:0 0 12px;padding-top:12px;border-top:1px dashed #64ff0099;white-space:pre-line}
+.paper .orn{display:flex;justify-content:center;align-items:center;gap:14px;margin:4px 0 14px;color:#64ff00}.paper .orn svg{width:20px;height:20px}.paper .orn .w{color:#fff}.paper .orn .r{color:#ff3b4a}.paper .orn .g{color:#ffd36b}
+.paper .btn{margin-top:8px;background:#64ff00;color:#000}.paper .ghost{background:transparent;color:#fff;border:2px solid #64ff00;padding:11px 16px}.paper .soc a{color:#64ff00}
+#prev .paper{padding-top:26px}
 #prev img{max-width:min(86vw,360px);max-height:68vh;border-radius:12px;display:block;margin:0 auto 12px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
@@ -71,7 +78,7 @@ select option{color:#111}.fl{display:block;font-size:13px;opacity:.9}.fl i{opaci
   <input id="name" type="text" required minlength="2" maxlength="60" placeholder="Tu nombre" autocomplete="name">
   <input id="phone" type="tel" required minlength="10" maxlength="20" placeholder="Tu teléfono (ej. 0412 1234567)" autocomplete="tel">
   <input id="email" type="email" required maxlength="120" placeholder="Tu correo" autocomplete="email">
-  <p class="note">Opcional: completa tu modelo, el IMEI y la fecha de compra y participa por premios grandes (compras desde el <b id="pdate">1 de diciembre de 2026</b>).</p>
+  <p class="note">Opcional: completa tu modelo, el IMEI y la fecha de compra y participa por premios grandes (compras del <b id="pfrom">1 de diciembre</b> hasta el <b id="pto">23 de diciembre</b>).</p>
   <select id="model" aria-label="Modelo comprado (opcional)">
     <option value="">Modelo comprado (opcional)</option>
     <option>SERIE SMART</option><option>SERIE HOT</option><option>SERIE NOTE</option><option>SERIE GT</option><option>OTROS MODELOS</option>
@@ -96,8 +103,16 @@ select option{color:#111}.fl{display:block;font-size:13px;opacity:.9}.fl i{opaci
 </svg>
 <div id="flyc"></div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></symbol>
+<symbol id="i-flake" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 1.5l5.5 7.5h-3l5 6.5H15l6 6.5H3l6-6.5H4.5l5-6.5h-3z" fill="currentColor"/><rect x="10.5" y="21.5" width="3" height="2" fill="currentColor"/></symbol>
+<symbol id="i-bauble" viewBox="0 0 24 24"><rect x="10" y="1" width="4" height="4" rx="1" fill="currentColor"/><circle cx="12" cy="14" r="8" fill="currentColor"/><path d="M6.5 13c3 2.4 8 2.4 11 0" stroke="#000" stroke-width="1.4" fill="none" opacity=".45"/></symbol>
+</defs></svg>
 <div id="card" class="modal" hidden><div class="paper">
+  <svg class="lights" viewBox="0 0 380 46" aria-hidden="true"><path d="M4 6Q66 46 128 8Q190 46 252 8Q314 46 376 6" fill="none" stroke="#3a3a3a" stroke-width="1.6"/><circle cx="28.8" cy="23.9" r="9" fill="#64ff00" opacity=".22"/><rect x="27.0" y="17.9" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="28.8" cy="24.4" rx="3.6" ry="4.8" fill="#64ff00"/><circle cx="66.0" cy="31.5" r="9" fill="#ffffff" opacity=".22"/><rect x="64.2" y="25.5" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="66.0" cy="32.0" rx="3.6" ry="4.8" fill="#ffffff"/><circle cx="103.2" cy="25.1" r="9" fill="#ff3b4a" opacity=".22"/><rect x="101.4" y="19.1" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="103.2" cy="25.6" rx="3.6" ry="4.8" fill="#ff3b4a"/><circle cx="128.0" cy="13.0" r="9" fill="#ffd36b" opacity=".22"/><rect x="126.2" y="7.0" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="128.0" cy="13.5" rx="3.6" ry="4.8" fill="#ffd36b"/><circle cx="152.8" cy="25.2" r="9" fill="#64ff00" opacity=".22"/><rect x="151.0" y="19.2" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="152.8" cy="25.7" rx="3.6" ry="4.8" fill="#64ff00"/><circle cx="190.0" cy="32.0" r="9" fill="#ffffff" opacity=".22"/><rect x="188.2" y="26.0" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="190.0" cy="32.5" rx="3.6" ry="4.8" fill="#ffffff"/><circle cx="227.2" cy="25.2" r="9" fill="#ff3b4a" opacity=".22"/><rect x="225.4" y="19.2" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="227.2" cy="25.7" rx="3.6" ry="4.8" fill="#ff3b4a"/><circle cx="252.0" cy="13.0" r="9" fill="#ffd36b" opacity=".22"/><rect x="250.2" y="7.0" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="252.0" cy="13.5" rx="3.6" ry="4.8" fill="#ffd36b"/><circle cx="276.8" cy="25.1" r="9" fill="#64ff00" opacity=".22"/><rect x="275.0" y="19.1" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="276.8" cy="25.6" rx="3.6" ry="4.8" fill="#64ff00"/><circle cx="314.0" cy="31.5" r="9" fill="#ffffff" opacity=".22"/><rect x="312.2" y="25.5" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="314.0" cy="32.0" rx="3.6" ry="4.8" fill="#ffffff"/><circle cx="351.2" cy="23.9" r="9" fill="#ff3b4a" opacity=".22"/><rect x="349.4" y="17.9" width="3.6" height="4" fill="#3a3a3a"/><ellipse cx="351.2" cy="24.4" rx="3.6" ry="4.8" fill="#ff3b4a"/></svg>
   <small id="cn"></small><q id="ct"></q><p id="cmsg" hidden></p>
+  <div class="orn" aria-hidden="true"><svg><use href="#i-tree"/></svg><svg class="w"><use href="#i-flake"/></svg><svg class="r"><use href="#i-bauble"/></svg><svg class="g"><use href="#i-star"/></svg><svg class="r"><use href="#i-bauble"/></svg><svg class="w"><use href="#i-flake"/></svg><svg><use href="#i-tree"/></svg></div>
   <button id="cdl" class="btn">Descargar imagen</button><button id="cx" class="btn ghost">Seguir viendo el árbol</button><div class="soc"></div>
 </div></div>
 <div id="prev" class="modal" hidden><div class="paper"><img id="pimg" alt="Tu árbol"><a id="plink" class="btn" download="infinix-enciende-la-esperanza.png" style="display:block;text-decoration:none">Guardar imagen</a><button id="px" class="btn ghost">Cerrar</button></div></div>

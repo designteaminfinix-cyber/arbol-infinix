@@ -5,6 +5,7 @@ const U = process.env.SUPABASE_URL, K = process.env.SUPABASE_SERVICE_KEY, ADMIN 
 const H = { apikey: K, 'Content-Type': 'application/json', ...(K?.startsWith('eyJ') ? { Authorization: `Bearer ${K}` } : {}) };
 // El orden debe coincidir con TYPES en public/app.js
 const TYPES = ['bola_roja', 'bola_oro', 'bola_verde', 'bola_azul', 'regalo', 'baston', 'campana', 'estrella', 'bambalina', 'copo'];
+const PRIZE_TO = '2026-12-23'; // si la base aún no tiene la columna prize_to, el sorteo termina este día
 const MODELS = ['SERIE SMART', 'SERIE HOT', 'SERIE NOTE', 'SERIE GT', 'OTROS MODELOS'];
 
 const json = (d, s = 200, h = {}) =>
@@ -54,7 +55,7 @@ export default async (req) => {
       const open = !c.paused && regs < c.total &&
         now >= (c.starts_at ? Date.parse(c.starts_at) : 0) && now <= (c.ends_at ? Date.parse(c.ends_at) : Infinity);
       return json({
-        total: c.total, count: done, registered: regs, open, minDist: c.min_dist, msg: c.message, prizeFrom: c.prize_from,
+        total: c.total, count: done, registered: regs, open, minDist: c.min_dist, msg: c.message, prizeFrom: c.prize_from, prizeTo: c.prize_to || PRIZE_TO,
         ig: c.ig, tiktok: c.tiktok, wa: c.wa, tags: c.hashtags,
         d: rows.map((r) => [r.turn, TYPES.indexOf(r.deco_type), +r.x.toFixed(3), +r.y.toFixed(3), +r.z.toFixed(3), +r.ry.toFixed(2)]),
       }, 200, { 'Cache-Control': 'public, max-age=10', 'Netlify-CDN-Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30' });
@@ -84,6 +85,7 @@ export default async (req) => {
         if ('message' in b) p.message = S(b.message, 600);
         if ('paused' in b) p.paused = !!b.paused;
         if (/^\d{4}-\d{2}-\d{2}$/.test(b.prize_from || '')) p.prize_from = b.prize_from;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(b.prize_to || '')) p.prize_to = b.prize_to;
         for (const k of ['starts_at', 'ends_at']) if (k in b) p[k] = b[k] ? new Date(b[k]).toISOString() : null;
         if ('min_dist' in b) { const v = Number(b.min_dist); if (v >= 0.03 && v <= 0.6) p.min_dist = v; }
         for (const [k, n] of [['ig', 200], ['tiktok', 200], ['wa', 200], ['hashtags', 120]]) if (k in b) p[k] = S(b[k], n);
@@ -92,8 +94,8 @@ export default async (req) => {
         return json({ ok: true });
       }
       if (path === 'admin/draw') {
-        const [c] = await db('config?select=prize_from');
-        const pool = await all(`participants?select=id,name,email,phone,model,imei,purchase_date&model=not.is.null&imei=not.is.null&purchase_date=gte.${c.prize_from}&winner=eq.false&order=id`);
+        const [c] = await db('config?select=*');
+        const pool = await all(`participants?select=id,name,email,phone,model,imei,purchase_date&model=not.is.null&imei=not.is.null&purchase_date=gte.${c.prize_from}&purchase_date=lte.${c.prize_to || PRIZE_TO}&winner=eq.false&order=id`);
         const n = Math.min(Math.max(parseInt(b.count) || 1, 1), 50, pool.length), w = [];
         while (w.length < n) w.push(pool.splice(randomInt(pool.length), 1)[0]);
         if (w.length) await db(`participants?id=in.(${w.map((x) => x.id).join(',')})`, { method: 'PATCH', body: JSON.stringify({ winner: true }) });
