@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Infinix Enciende la Esperanza</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:"Aktiv Grotesk";font-style:normal;font-weight:100 900;font-display:swap;
+  src:local("Aktiv Grotesk Medium"),local("AktivGrotesk-Medium"),url(assets/aktiv-grotesk-medium.woff2) format("woff2"),url(assets/aktiv-grotesk-medium.woff) format("woff"),url(assets/aktiv-grotesk-medium.ttf) format("truetype"),url(assets/aktiv-grotesk-medium.otf) format("opentype")}
+@font-face{font-family:"Foremost Italic";font-style:normal;font-weight:100 900;font-display:swap;
+  src:local("Foremost Italic"),local("Foremost-Italic"),url(assets/foremost-italic.woff2) format("woff2"),url(assets/foremost-italic.woff) format("woff"),url(assets/foremost-italic.ttf) format("truetype"),url(assets/foremost-italic.otf) format("opentype"),url(assets/Foremost-Italic.otf) format("opentype"),url(assets/Foremost-Italic.ttf) format("truetype"),url(assets/Foremost%20Italic.otf) format("opentype"),url(assets/Foremost%20Italic.ttf) format("truetype"),url(assets/ForemostItalic.otf) format("opentype"),url(assets/ForemostItalic.ttf) format("truetype"),url(assets/foremost_italic.otf) format("opentype"),url(assets/foremost_italic.ttf) format("truetype"),url(assets/Foremost-Italic-Demo.otf) format("opentype"),url(assets/Foremost-Italic-Demo.ttf) format("truetype")}
+:root{--font:"Aktiv Grotesk","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;--bg:#0a1022;--ink:#f3f7ff;--neon:#ffd36b;--gold:#ffd36b;--glass:rgba(14,22,46,.86)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a1022;color:var(--ink);font-family:var(--font);font-weight:500}
+@keyframes tw{to{opacity:.45}}
+#bg{position:fixed;inset:0;background:url(assets/fondo-horizontal.jpg) center/cover no-repeat,url(assets/fondo-horizontal.png) center/cover no-repeat,linear-gradient(#040816 0,#0a1840 52%,#2c4a86 100%)}
+@media (orientation:portrait){#bg{background:url(assets/fondo-vertical.jpg) center/cover no-repeat,url(assets/fondo-vertical.png) center/cover no-repeat,linear-gradient(#040816 0,#0a1840 52%,#2c4a86 100%)}}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:12px 14px;display:flex;justify-content:flex-end;align-items:center;gap:8px;pointer-events:none;z-index:2}
+h1{margin:0;font-size:clamp(15px,4.2vw,26px);font-weight:600;line-height:1.1;max-width:60vw}
+.row{display:flex;gap:8px;align-items:center}
+.pill{background:var(--glass);border:1px solid #fff2;border-radius:99px;padding:6px 14px;font-size:13px;white-space:nowrap}
+#mute{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:1px solid #fff3;background:var(--glass);color:var(--ink);font-size:18px;cursor:pointer}
+#musichint{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);max-width:44vw;text-align:center;font-size:12px;background:var(--glass);border:1px solid #fff2;border-radius:99px;padding:6px 12px;z-index:4;pointer-events:none;animation:tw 1.2s ease-in-out infinite alternate}
+.panel{position:fixed;background:var(--glass);border:1px solid #fff2;border-radius:20px;padding:18px;backdrop-filter:blur(10px);z-index:5}
+.panel h2{margin:0 0 6px;font-size:21px;font-weight:600;line-height:1.2}.panel p{margin:0 0 10px;font-size:14px;line-height:1.4;opacity:.9}
+#gate{left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,410px);max-height:92vh;overflow:auto}
+button{font-family:inherit}
+input[type=text],input[type=email],input[type=tel],input[type=date],select{width:100%;margin-bottom:9px;padding:12px 13px;border-radius:12px;border:1px solid #fff3;background:#0006;color:var(--ink);font:inherit;font-size:16px}
+input[type=file]{width:100%;margin:4px 0 6px;padding:10px;border-radius:12px;border:1px dashed #fff5;background:#0006;color:var(--ink);font:inherit;font-size:14px}.finf{font-size:11.5px;line-height:1.35;opacity:.75;margin:0 0 10px}#qrbox{display:flex;justify-content:center;margin:2px 0 12px}#qrbox img{width:100%;max-width:300px;height:auto;max-height:38vh;object-fit:contain;display:block;border-radius:14px}#qrbox.t img{background:#fff;padding:12px}#qrbox[hidden]{display:none}#formnote{white-space:pre-line}select option{color:#111}.fl{display:block;font-size:13px;opacity:.9}.fl i{opacity:.7}
+.note{font-size:12.5px!important;color:var(--gold);opacity:1!important;background:#ffd36b14;border-radius:10px;padding:8px 10px}
+.chk{display:flex;gap:8px;font-size:12.5px;line-height:1.35;margin-bottom:10px;opacity:.85}
+.btn{width:100%;border:0;border-radius:14px;padding:13px 16px;background:var(--neon);color:#2b1d00;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.ghost{background:#fff1;color:var(--ink)}
+#err{color:#ff8d98;min-height:1.2em;margin:0 0 8px;font-size:14px}
+.paper #cmsg{font-size:13.5px;line-height:1.35;color:#7a4e00;margin:0 0 14px;padding-top:10px;border-top:1px dashed #d9b25f;white-space:pre-line}
+.soc{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:14px}.soc a{color:var(--gold)}
+#tray{position:fixed;top:56px;left:10px;right:10px;display:flex;gap:8px;overflow-x:auto;padding:4px;z-index:4;scrollbar-width:none}
+#tray button{flex:0 0 auto;min-width:64px;background:var(--glass);border:2px solid #fff2;border-radius:16px;color:var(--ink);padding:6px 8px;font:inherit;font-size:11px;cursor:pointer}
+#tray button span{display:block;font-size:26px;line-height:1.2}#tray button.on{border-color:var(--neon)}
+#act,#bar{left:10px;right:10px;bottom:calc(clamp(90px,22vw,150px) + 10px);max-width:440px;margin:auto;text-align:center;padding:12px}
+#act p{margin:0 0 8px;font-size:14px}#bar{display:flex;gap:8px}#bar .btn{font-size:15px;padding:11px 8px}
+#xboy{position:fixed;left:3vw;bottom:0;width:clamp(90px,22vw,150px);z-index:3;pointer-events:none;transition:transform 1.6s cubic-bezier(.4,0,.6,1);animation:in 2.4s ease-out}
+#xboy img,#xboy .ph{width:100%;display:block;transform-origin:50% 100%;animation:wave 1s ease-in-out infinite alternate}
+#xboy .ph{aspect-ratio:1;border-radius:50%;background:#15161b;border:3px solid var(--neon);display:grid;place-items:center;color:var(--neon);font-weight:600}
+#xboy.run img,#xboy.run .ph{animation:bob .28s ease-in-out infinite alternate}
+@keyframes in{from{transform:translateX(-60vw)}}@keyframes wave{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-4px)}}@keyframes bob{to{transform:translateY(-14px)}}
+#box{position:fixed;right:3vw;bottom:6px;width:clamp(90px,22vw,150px);z-index:3;pointer-events:none}
+#box .lid{transition:transform .5s;transform-origin:20px 40px}#box.open .lid{transform:translate(-8px,-20px) rotate(-16deg)}
+#flyc{position:fixed;right:calc(3vw + 36px);bottom:70px;width:50px;height:34px;background:#fff8e8;border-radius:4px;z-index:6;opacity:0}
+#flyc.fly{animation:fly 1.3s ease-in forwards}
+@keyframes fly{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:translate(-30vw,-38vh) scale(4) rotate(-8deg)}}
+.modal{position:fixed;inset:0;display:grid;background:#050814a8;z-index:9;padding:16px;overflow-y:auto}.modal>*{margin:auto}
+@keyframes pop{from{transform:scale(.3) rotateX(70deg);opacity:0}}
+@keyframes rise{from{transform:translateY(120px)}}
+/* Vista previa de la imagen descargable: negro, sin borde */
+.paper{position:relative;background:#000;color:#fff;border-radius:24px;padding:26px 26px 22px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 20px 60px #000c;animation:pop .6s cubic-bezier(.2,1.4,.4,1);text-align:center}
+.paper .btn{margin-top:8px;background:#64ff00;color:#000}.paper .ghost{background:transparent;color:#fff;border:2px solid #64ff00;padding:11px 16px}
+/* Carta: sobre rojo con la carta blanca saliendo, sobre fondo kraft */
+.kraft{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .3 0 0 0 0 .27 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");--grain2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .4 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  position:relative;max-width:400px;width:100%;border-radius:22px;padding:58px 12px 16px;overflow:hidden;color:#7a1812;text-align:center;background:var(--grain),radial-gradient(120% 70% at 50% 0,#d9d0cb,#c4b9b4);box-shadow:0 24px 60px #000c;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.kraft .pm{position:absolute;left:12px;top:8px;width:104px;color:#8a1e19;opacity:.92}
+.env{position:relative;padding-top:44px;overflow:hidden}
+.env .flap{position:absolute;top:0;left:27%;right:27%;height:100px;background:linear-gradient(#9a241d,#7e1a15);border-radius:64px 64px 0 0/50px 50px 0 0}
+.letter{position:relative;z-index:1;margin:0 6px;padding:18px 18px 82px;background:var(--grain2),#f7f4f0;box-shadow:0 2px 10px #0004;animation:rise .9s .3s cubic-bezier(.2,.8,.3,1) both}
+.letter>*{position:relative}
+.letter .sf{position:absolute;color:#e4c9c8;opacity:.75;width:54px;height:54px}
+.letter small{display:block;max-width:52%;text-align:left;font-size:11px;line-height:1.5;letter-spacing:.15em;text-transform:uppercase;color:#8a1e19}
+.letter .tag{position:absolute;top:-6px;right:-10px;transform:rotate(-17deg);background:#f5f0e4;padding:17px 16px 9px;font-size:10.5px;letter-spacing:.14em;line-height:1.3;text-transform:uppercase;color:#8a1e19;text-align:center;box-shadow:0 3px 8px #0005;z-index:2}
+.letter .tag::before{content:"";position:absolute;left:0;right:0;top:3px;height:7px;background:radial-gradient(circle,#c5bba9 0 1.7px,transparent 2.2px) 0 0/9px 7px repeat-x}
+.letter .tag i{position:absolute;left:9px;top:-9px;width:9px;height:26px;border:2px solid #9aa0a6;border-radius:6px;transform:rotate(8deg)}
+.letter .tag b{display:block;font-size:22px;letter-spacing:.02em;font-weight:500}
+.letter .kick{margin:22px 0 0;font-size:10.5px;letter-spacing:.34em;text-transform:uppercase}
+.letter .big{margin:26px 0 14px;text-transform:none;font-family:"Foremost Italic",var(--font);font-size:clamp(38px,13vw,58px);line-height:1.1;font-weight:400;font-style:normal;white-space:nowrap;letter-spacing:.02em;color:#8a1e19}
+.letter q{display:block;font-size:17px;line-height:1.45;margin:0 0 6px;quotes:none;color:#6b1510}
+.letter #cmsg{font-size:12.5px;line-height:1.4;color:#9a5d58;margin:10px 0 0;padding-top:10px;border-top:1px dashed #cdaaa6;white-space:pre-line}
+.pocket{position:relative;z-index:2;height:150px;margin:-66px -2px 0;clip-path:inset(-20px -2px 0 -2px round 0 0 14px 14px)}
+.pocket .pk{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 -3px 5px #0005)}
+.pocket .stamp{position:absolute;left:50%;top:50px;width:88px;transform:translateX(-50%) rotate(-9deg);filter:drop-shadow(0 3px 5px #0007)}
+.pocket .bow{position:absolute;left:calc(50% + 20px);top:24px;width:50px;transform:rotate(10deg)}
+.pocket .seal{position:absolute;left:16px;bottom:14px;width:60px;color:#f0d9d5;opacity:.85}
+.pocket .wavy{position:absolute;right:14px;bottom:26px;width:62px;color:#f0d9d5;opacity:.8}
+.kraft .btn{margin-top:14px;background:#8a1e19;color:#fff}.kraft .btn+.btn{margin-top:8px}
+.kraft .ghost{background:transparent;color:#8a1e19;border:2px solid #8a1e19;padding:11px 16px}.kraft .soc a{color:#8a1e19}
+#prev .paper{padding-top:26px}
+#prev img{max-width:min(86vw,360px);max-height:68vh;border-radius:12px;display:block;margin:0 auto 12px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+/* Intro: logo + fuegos artificiales antes del formulario */
+#gate{transition:opacity .9s ease}
+body.intro #gate{opacity:0;pointer-events:none;animation:gateSafe .6s 10s forwards}
+@keyframes gateSafe{to{opacity:1;pointer-events:auto}}
+#intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 45%,#050a1ccc,#02050fee);transition:opacity .8s ease;cursor:pointer}
+#intro.out{opacity:0;pointer-events:none}
+#fw{position:absolute;inset:0;width:100%;height:100%}
+#introlg{position:relative;z-index:1;width:min(62vw,380px);text-align:center;opacity:0;animation:lgIn 1.3s .2s cubic-bezier(.2,.9,.3,1.2) forwards,lgGlow 2.4s 1.5s ease-in-out infinite alternate}
+#introlg img{width:100%;height:auto;display:block}
+#introtxt{font-family:"Foremost Italic",var(--font);font-size:clamp(44px,14vw,84px);letter-spacing:.06em;color:#fff}
+#intro.out #introlg{transition:transform .8s ease,opacity .8s ease;transform:scale(1.12);opacity:0;animation:none}
+#introskip{position:absolute;right:14px;bottom:14px;z-index:2;background:#ffffff18;border:1px solid #fff3;color:#fff;border-radius:99px;padding:7px 14px;font-size:12.5px;cursor:pointer}
+@keyframes lgIn{from{opacity:0;transform:scale(.55);filter:blur(14px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes lgGlow{from{filter:drop-shadow(0 0 10px #64ff0066)}to{filter:drop-shadow(0 0 26px #64ff00cc)}}
+@media (prefers-reduced-motion:reduce){#introlg{animation:lgIn .6s forwards}}
+</style>
+</head>
+<body class="intro">
+<div id="intro" aria-hidden="true"><canvas id="fw"></canvas><div id="introlg"><img id="introimg" alt="Infinix" src="assets/logo.png"><div id="introtxt" hidden>INFINIX</div></div><button id="introskip" type="button">Saltar</button></div>
+<div id="bg"></div>
+<canvas id="c"></canvas>
+<header><div class="row"><div class="pill" id="count">Cargando…</div><button id="mute" aria-label="Silenciar música">🔊</button></div></header>
+<div id="musichint" hidden>🎶 Toca la pantalla para activar la música</div>
+
+<form id="gate" class="panel">
+  <h2>Regístrate y enciende tu luz</h2>
+  <p>Cada persona cuelga una decoración, enciende una luz y recibe una carta de esperanza. Entre todos encendemos el árbol.</p>
+  <p id="closed" hidden style="color:var(--gold)">Los lugares ya se completaron o el registro está cerrado. Si ya participaste, entra con tu correo para ver tu carta.</p>
+  <input id="name" type="text" required minlength="2" maxlength="60" placeholder="Tu nombre" autocomplete="name">
+  <input id="phone" type="tel" required minlength="10" maxlength="20" placeholder="Tu teléfono (ej. 0412 1234567)" autocomplete="tel">
+  <input id="email" type="email" required maxlength="120" placeholder="Tu correo" autocomplete="email">
+  <p class="note" id="formnote">Opcional: completa tu modelo, el IMEI y la fecha de compra y participa por premios grandes (compras del <b id="pfrom">1 de diciembre</b> hasta el <b id="pto">23 de diciembre</b>).</p>
+  <div id="qrbox"><img id="qrimg" alt="Código QR" src="assets/qr.png"></div>
+  <label class="chk"><input type="checkbox" required> Acepto que Infinix Venezuela use mis datos para esta dinámica y me contacte si resulto ganador.</label>
+  <p id="err" role="alert"></p>
+  <button class="btn">Entrar al árbol</button>
+  <div class="soc"></div>
+</form>
+
+<div id="tray" hidden></div>
+<div id="act" class="panel" hidden><p id="hint">Elige una decoración, haz zoom y toca el árbol donde quieras colgarla.</p><button id="hang" class="btn" disabled>Colgar aquí</button></div>
+<div id="bar" class="panel" hidden><button id="again" class="btn ghost">Ver mi carta</button><button id="dl" class="btn">Descargar imagen</button></div>
+
+<div id="xboy"><img src="assets/xboy.png" alt="XBOY" onerror="this.outerHTML='<div class=ph>XBOY</div>'"></div>
+<svg id="box" viewBox="0 0 120 110" aria-hidden="true">
+  <rect x="34" y="20" width="34" height="26" rx="3" fill="#fff8e8" transform="rotate(-8 50 40)"/><rect x="56" y="14" width="34" height="26" rx="3" fill="#ffe9b0" transform="rotate(10 70 40)"/>
+  <rect x="10" y="48" width="100" height="58" rx="8" fill="#c8202f"/><rect x="54" y="48" width="12" height="58" fill="#ffd36b"/>
+  <g class="lid"><rect x="6" y="36" width="108" height="18" rx="6" fill="#e0303f"/><rect x="54" y="36" width="12" height="18" fill="#ffd36b"/></g>
+</svg>
+<div id="flyc"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></symbol>
+<symbol id="i-flake" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 1.5l5.5 7.5h-3l5 6.5H15l6 6.5H3l6-6.5H4.5l5-6.5h-3z" fill="currentColor"/><rect x="10.5" y="21.5" width="3" height="2" fill="currentColor"/></symbol>
+<symbol id="i-bauble" viewBox="0 0 24 24"><rect x="10" y="1" width="4" height="4" rx="1" fill="currentColor"/><circle cx="12" cy="14" r="8" fill="currentColor"/><path d="M6.5 13c3 2.4 8 2.4 11 0" stroke="#000" stroke-width="1.4" fill="none" opacity=".45"/></symbol>
+</defs></svg>
+<div id="card" class="modal" hidden><div class="kraft">
+  <svg class="pm" viewBox="0 0 130 100" aria-hidden="true"><defs><path id="pmArc" d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1-68 0"/></defs>
+    <g fill="none" stroke="currentColor" stroke-width="2"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="26"/><path d="M99 34q7-7 14 0t14 0M99 50q7-7 14 0t14 0M99 66q7-7 14 0t14 0" stroke-linecap="round"/></g>
+    <text font-size="7.4" font-weight="600" fill="currentColor"><textPath href="#pmArc" textLength="212" lengthAdjust="spacing">INFINIX VENEZUELA · ESPERANZA · </textPath></text>
+    <use href="#i-tree" x="38" y="38" width="24" height="24" fill="currentColor"/></svg>
+  <div class="env">
+    <div class="flap"></div>
+    <div class="letter">
+      <svg class="sf" style="left:8px;top:92px;width:46px;height:46px"><use href="#i-flake"/></svg>
+      <svg class="sf" style="right:20px;top:150px;width:64px;height:64px"><use href="#i-flake"/></svg>
+      <svg class="sf" style="left:30px;bottom:96px;width:58px;height:58px"><use href="#i-flake"/></svg>
+      <small id="cn"></small>
+      <div class="tag" aria-hidden="true"><i></i>Tu luz<b id="ctn"></b></div>
+      <h2 class="big">Feliz Navidad</h2>
+      <q id="ct"></q><p id="cmsg" hidden></p>
+    </div>
+    <div class="pocket" aria-hidden="true">
+      <svg class="pk" viewBox="0 0 400 150" preserveAspectRatio="none"><path d="M0 0L200 34L0 150Z" fill="#7a1814"/><path d="M400 0L200 34L400 150Z" fill="#861b16"/><path d="M0 150L200 34L400 150Z" fill="#a32720"/><path d="M0 0L200 34L400 0M0 150L200 34L400 150" fill="none" stroke="#ffffff1c" stroke-width="1.2"/></svg>
+      <svg class="seal" viewBox="0 0 100 100"><defs><path id="slArc" d="M50 50m-33 0a33 33 0 1 1 66 0a33 33 0 1 1-66 0"/></defs><g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="25"/></g><text font-size="9" font-weight="600" fill="currentColor"><textPath href="#slArc" textLength="205" lengthAdjust="spacing">HECHO CON AMOR · INFINIX · </textPath></text><path d="M50 62C36 52 38 40 46 40c3 0 4 2 4 4 0-2 1-4 4-4 8 0 10 12-4 22z" fill="currentColor"/></svg>
+      <svg class="wavy" viewBox="0 0 70 54"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 8q8-9 16 0t16 0t16 0t14 0"/><path d="M4 27q8-9 16 0t16 0t16 0t14 0"/><path d="M4 46q8-9 16 0t16 0t16 0t14 0"/></g></svg>
+      <svg class="stamp" viewBox="0 0 92 80"><rect x="3" y="3" width="86" height="74" fill="#f8f4ee"/><rect x="3" y="3" width="86" height="74" fill="none" stroke="#8f211b" stroke-width="5" stroke-dasharray="0 8" stroke-linecap="round"/><rect x="11" y="11" width="70" height="58" fill="#e6f2d3"/><use id="stfb" href="#i-tree" x="28" y="20" width="36" height="36" style="color:#b1241d"/><image id="stimg" href="assets/xboy.png" x="14" y="12" width="64" height="56" preserveAspectRatio="xMidYMax meet"/></svg>
+      <svg class="bow" viewBox="0 0 60 60"><g fill="none" stroke="#e23b33" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M30 30C20 10 4 14 10 24C14 30 24 31 30 30"/><path d="M30 30C40 10 56 14 50 24C46 30 36 31 30 30"/><path d="M30 30C28 42 22 48 14 58"/><path d="M30 30C34 42 42 46 50 58"/></g></svg>
+    </div>
+  </div>
+  <button id="cdl" class="btn">Descargar imagen</button><button id="cx" class="btn ghost">Seguir viendo el árbol</button><div class="soc"></div>
+</div></div>
+<div id="prev" class="modal" hidden><div class="paper"><img id="pimg" alt="Tu árbol"><a id="plink" class="btn" download="infinix-enciende-la-esperanza.png" style="display:block;text-decoration:none">Guardar imagen</a><button id="px" class="btn ghost">Cerrar</button></div></div>
+
+<script>
+(() => {
+  const B = document.body, I = document.getElementById('intro'); if (!I) return;
+  // Logo: assets/logo.png (si no existe prueba otros nombres; si no hay ninguno muestra el texto INFINIX)
+  const img = document.getElementById('introimg'), alt = ['assets/logo.svg', 'assets/logo.webp', 'assets/logo.jpg'];
+  img.onerror = () => { const n = alt.shift(); if (n) img.src = n; else { img.hidden = true; document.getElementById('introtxt').hidden = false; } };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('fw'), g = cv.getContext('2d'); let W = 0, H = 0;
+  const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); };
+  fit(); addEventListener('resize', fit);
+  const COL = ['#64ff00', '#ffffff', '#ffd36b', '#ff3b4a', '#4dc3ff', '#b6ff7a'];
+  const R = [], P = []; let t0 = performance.now(), last = t0, ended = false;
+  const launch = (x) => R.push({ x: x ?? W * (0.15 + Math.random() * 0.7), y: H + 10, ty: H * (0.12 + Math.random() * 0.32), vy: -(H / 55) * (0.9 + Math.random() * 0.3), c: COL[(Math.random() * COL.length) | 0] });
+  const boom = (x, y, c) => {
+    const n = 70 + ((Math.random() * 40) | 0), sp = 2.2 + Math.random() * 2.6, two = Math.random() < 0.4, c2 = COL[(Math.random() * COL.length) | 0];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, s = sp * (Math.random() < 0.5 ? 1 : 0.55 + Math.random() * 0.3); P.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, dec: 0.009 + Math.random() * 0.008, c: two && i % 2 ? c2 : c, r: 1.6 + Math.random() * 1.4 }); }
+  };
+  // Calendario de lanzamientos (segundos): tandas y gran final
+  const plan = [0.7, 1.1, 1.5, 1.8, 2.2, 2.5, 2.9, 3.2, 3.5, 3.8, 3.85, 3.9, 4.0, 4.05].map((s) => ({ s, done: false }));
+  const END = reduce ? 1.4 : 5.4;
+  const finish = () => { if (ended) return; ended = true; I.classList.add('out'); B.classList.remove('intro'); setTimeout(() => { I.remove(); removeEventListener('resize', fit); }, 1000); };
+  const frame = (now) => {
+    if (ended) return; const dt = Math.min((now - last) / 16.67, 3); last = now; const t = (now - t0) / 1000;
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    if (!reduce) for (const p of plan) if (!p.done && t >= p.s) { p.done = true; launch(); }
+    for (let i = R.length - 1; i >= 0; i--) { const r = R[i]; r.y += r.vy * dt; r.vy *= 0.985; g.fillStyle = r.c; g.beginPath(); g.arc(r.x, r.y, 2.4, 0, 7); g.fill(); if (r.y <= r.ty || r.vy > -2.2) { boom(r.x, r.y, r.c); R.splice(i, 1); } }
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.05 * dt; p.life -= p.dec * dt; if (p.life <= 0) { P.splice(i, 1); continue; } g.globalAlpha = Math.max(p.life, 0); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r * (0.5 + p.life * 0.5), 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    if (t >= END) return finish();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame((n) => { t0 = last = n; frame(n); });
+  I.onclick = finish; // tocar la pantalla o "Saltar" pasa directo al formulario
+})();
+</script>
+<script>
+(() => { // código QR: assets/qr.png (si no existe prueba otras extensiones; si no hay ninguna, se oculta)
+  const im = document.getElementById('qrimg'), box = document.getElementById('qrbox'), alt = ['assets/qr.jpg', 'assets/qr.jpeg', 'assets/qr.webp', 'assets/qr.svg'];
+  im.onerror = () => { const n = alt.shift(); if (n) im.src = n; else box.hidden = true; };
+  // Se adapta solo: si el QR tiene fondo transparente se le pone fondo blanco para que se pueda escanear; si ya trae su fondo, se muestra tal cual
+  im.onload = () => {
+    let opaque = false;
+    try {
+      const c = document.createElement('canvas'), s = 48; c.width = c.height = s; const x = c.getContext('2d'); x.drawImage(im, 0, 0, s, s);
+      const d = x.getImageData(0, 0, s, s).data; opaque = true; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { opaque = false; break; }
+    } catch {}
+    box.classList.toggle('t', !opaque);
+  };
+})();
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
